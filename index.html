@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIモードのプロンプト帳</title>
-<meta name="description" content="動画「AIを〇〇モードにする方法」で紹介したプロンプトを、ボタン1つでコピーできます。">
+<title>プロンプト文具店</title>
+<meta name="description" content="AIに貼るだけで使えるプロンプトを配っている文具店です。ボタン1つでコピーできます。">
+<meta property="og:title" content="プロンプト文具店">
+<meta property="og:description" content="AIに貼るだけで使えるプロンプトを配っています。ボタン1つでコピーできます。">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* レイアウトの考え方: 明るい画面はノート、暗い画面は黒板。1列、スマホ優先。主役はコピーボタン。 */
+/* レイアウトの考え方: 文具店の店先。ひさし → 看板 → 商品棚（1列、スマホ優先）。主役はコピーボタン。暗い画面は夜の店。 */
 :root {
   --paper: #f6f8f7;      /* ノートの紙 */
   --card: #ffffff;
@@ -66,27 +69,31 @@ body {
 }
 .wrap { max-width: 680px; margin: 0 auto; padding: 0 20px; }
 
-/* ヘッダー：罫線の入ったノートの表紙 */
-header {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
-  border-bottom: 2px solid var(--ink);
-  padding: 40px 0 31px;
+/* ひさし */
+.awning {
+  height: 34px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 30px, var(--rule) 30px 60px);
+  -webkit-mask: radial-gradient(circle 15px at 15px calc(100% - 15px), #000 97%, transparent) 0 0 / 30px 100% repeat-x,
+                linear-gradient(#000, #000) 0 0 / 100% calc(100% - 15px) no-repeat;
+          mask: radial-gradient(circle 15px at 15px calc(100% - 15px), #000 97%, transparent) 0 0 / 30px 100% repeat-x,
+                linear-gradient(#000, #000) 0 0 / 100% calc(100% - 15px) no-repeat;
 }
+/* 看板 */
+header { padding: 26px 0 30px; border-bottom: 2px solid var(--ink); }
 .eyebrow {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 13px;
-  letter-spacing: .12em;
+  font-size: 14px;
+  letter-spacing: .06em;
   color: var(--ink-soft);
-  margin: 0 0 8px;
-  line-height: 24px;
+  margin: 0 0 4px;
 }
 h1 {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(30px, 8.4vw, 44px);
+  font-size: clamp(30px, 8.6vw, 46px);
   line-height: 1.3;
-  margin: 0 0 14px;
+  margin: 0;
   text-wrap: balance;
 }
 h1 .hl, .hl {
@@ -96,12 +103,41 @@ h1 .hl, .hl {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .hl { background: none; color: var(--marker); }
 }
-.lead { margin: 0; color: var(--ink-soft); font-weight: 500; max-width: 32em; }
+h1 .l { display: block; white-space: nowrap; }
+.lead { margin: 8px 0 0; color: var(--ink); font-weight: 500; max-width: 32em; }
 
 main { padding: 28px 0 56px; display: flex; flex-direction: column; gap: 28px; }
 
 /* 目次（プロンプトが増えたとき用） */
 .index { display: flex; flex-wrap: wrap; gap: 8px; }
+[hidden] { display: none !important; }
+/* 商品が増えたときの小さいカード（一覧表示） */
+.shelf { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .shelf { grid-template-columns: 1fr 1fr; } }
+.item {
+  background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px;
+  color: var(--ink); text-decoration: none;
+}
+.item h3 { font-size: 20px; font-weight: 900; margin: 0; letter-spacing: 0; }
+.item p { margin: 0; font-size: 15px; }
+.item .go { font-family: var(--font-display); font-weight: 700; font-size: 14px; margin-top: auto; padding-top: 4px; }
+.back {
+  align-self: flex-start; font-family: var(--font-display); font-weight: 700; font-size: 14px;
+  color: var(--ink); text-underline-offset: 4px;
+}
+.index button {
+  appearance: none; background: none; cursor: pointer; min-height: 36px;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 14px;
+}
+.index button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+#shelf-view, #detail-view { display: flex; flex-direction: column; gap: 28px; }
+/* フッターの案内 */
+.foot-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; margin: 0 0 18px; }
+.foot-nav h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; margin: 0 0 6px; color: var(--ink-soft); }
+.foot-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.foot-nav a { color: var(--ink); font-weight: 700; font-size: 14px; text-underline-offset: 4px; }
 .index a {
   font-family: var(--font-display); font-weight: 700; font-size: 14px;
   color: var(--ink); text-decoration: none;
@@ -118,7 +154,13 @@ main { padding: 28px 0 56px; display: flex; flex-direction: column; gap: 28px; }
   display: flex; flex-direction: column; gap: 18px;
   scroll-margin-top: 16px;
 }
+.mode { position: relative; }
 .mode-head { display: flex; flex-direction: column; gap: 6px; }
+.shelf-title {
+  font-family: var(--font-display); font-weight: 900; font-size: 20px; margin: 0;
+  display: flex; align-items: center; gap: 12px;
+}
+.shelf-title::after { content: ""; flex: 1; border-top: 1.5px solid var(--ink); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tag {
   font-family: var(--font-display); font-weight: 700; font-size: 12px;
@@ -247,6 +289,39 @@ pre {
 .series .links a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
 .series .links span { color: var(--ink-soft); }
 
+/* お知らせ（店先の貼り紙） */
+.news {
+  background: var(--card); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+  border-left: 6px solid var(--marker); scroll-margin-top: 16px;
+}
+.news h2 { font-size: 16px; letter-spacing: .08em; }
+.news ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.news li { display: grid; gap: 0; }
+.news time { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; line-height: 1.5; }
+.news li span { font-weight: 500; line-height: 1.6; }
+.news li a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; white-space: nowrap; display: inline-block; }
+.news .toggle { margin-top: 0; align-self: flex-start; }
+@media (min-width: 560px) { .news li { grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; } }
+
+/* ご意見箱 */
+.voice {
+  background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
+  padding: 22px 20px; display: flex; flex-direction: column; gap: 14px;
+  border-top: 6px solid var(--ink);
+}
+.voice h2 { font-size: 22px; }
+.voice p { margin: 0; }
+.voice ul { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; font-weight: 500; }
+.voice-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px;
+  font-family: var(--font-display); font-weight: 900; font-size: 17px; text-decoration: none;
+  color: var(--ink); background: var(--marker); border-radius: 12px;
+}
+:root[data-theme="dark"] .voice-btn { color: #1b2a26; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .voice-btn { color: #1b2a26; } }
+.voice-btn.soon { background: none; border: 1.5px dashed var(--rule); color: var(--ink-soft); font-weight: 700; font-size: 15px; }
+
 .next { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 0; }
 footer {
   border-top: 2px solid var(--ink); padding: 20px 0 40px;
@@ -270,23 +345,37 @@ footer p { margin: 0 0 6px; }
 }
 @media (min-width: 600px) {
   .mode { padding: 32px 32px 28px; }
-  header { padding-top: 64px; }
+  .awning { height: 40px; }
+  header { padding: 40px 0 40px; }
 }
 </style>
 </head>
 <body>
 
+<div class="awning" aria-hidden="true"></div>
 <header>
-  <div class="wrap">
-    <p class="eyebrow">動画で紹介したプロンプト置き場</p>
-    <h1>AIを<span class="hl">〇〇モード</span>にする<br>プロンプト帳</h1>
-    <p class="lead">ボタンを押すとコピーできます。あとはAIに貼り付けて送るだけです。</p>
+  <div class="wrap sign">
+    <div>
+      <p class="eyebrow">AIに貼るだけの道具あります</p>
+      <h1><span class="l">プロンプト</span><span class="l"><span class="hl">文具店</span></span></h1>
+    </div>
+    <p class="lead">AIを「〇〇モード」に切り替えるプロンプトを配っています。ボタンを押してコピーし、AIに貼り付けるだけで使えます。</p>
   </div>
 </header>
 
 <div class="wrap">
   <main id="modes">
-    <nav class="index" id="index" aria-label="プロンプトの一覧" hidden></nav>
+    <div id="shelf-view">
+      <section class="news" id="news" aria-labelledby="news-h" hidden>
+        <h2 id="news-h">お知らせ</h2>
+        <ul id="news-list"></ul>
+        <button class="toggle" type="button" id="news-more" hidden>前のお知らせも見る</button>
+      </section>
+      <h2 class="shelf-title" id="shelf">商品棚</h2>
+      <nav class="index" id="index" aria-label="商品の絞り込み" hidden></nav>
+      <div id="shelf-items"></div>
+    </div>
+    <div id="detail-view" hidden></div>
   </main>
 </div>
 
@@ -302,13 +391,43 @@ footer p { margin: 0 0 6px; }
 
 <section class="block" id="series" aria-labelledby="series-h">
   <h2 id="series-h">動画シリーズ</h2>
-  <p>「AIを〇〇モードにする方法」の動画と、そのプロンプトの一覧です。</p>
+  <p>商品の使い方は、動画「AIを〇〇モードにする方法」で紹介しています。</p>
   <ol class="series"></ol>
-  <p class="small">新しいモードは、動画の公開に合わせてここに追加します。</p>
+  <p class="small">新しい商品は、動画の公開に合わせて入荷します。</p>
+</section>
+
+<section class="voice" id="voice" aria-labelledby="voice-h">
+  <h2 id="voice-h">ご意見箱</h2>
+  <p>使ってみてどうだったか、教えてください。これからの商品づくりに使います。</p>
+  <ul>
+    <li>使ってみた感想</li>
+    <li>うまく動かなかったところ</li>
+    <li>ほしいモードのリクエスト</li>
+  </ul>
+  <span id="voice-slot"></span>
+  <p class="small">名前やメールアドレスは書かなくて大丈夫です。</p>
 </section>
 
 <footer>
   <div class="wrap">
+    <nav class="foot-nav" aria-label="サイトの案内">
+      <div>
+        <h2>さがす</h2>
+        <ul>
+          <li><a href="#news">お知らせ</a></li>
+          <li><a href="#shelf">商品棚</a></li>
+          <li><a href="#series">動画シリーズ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>このお店について</h2>
+        <ul>
+          <li><a href="#age">Geminiを使える年齢</a></li>
+          <li><a href="#voice">ご意見箱</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p><b>プロンプト文具店</b></p>
     <p>プロンプトは自由に使えます。自分に合わせて書きかえても大丈夫です。</p>
     <p>AIの答えはまちがっていることもあります。大事なところは教科書や先生にも確認してください。</p>
   </div>
@@ -318,13 +437,31 @@ footer p { margin: 0 0 6px; }
 
 <script>
 /* ============================================================
-   プロンプトの一覧。新しいモードを足すときは、この配列に1つ追加する。
-   id は英数字とハイフンだけ（URLの #id で直接そのプロンプトに飛べる）。
+   商品（プロンプト）の一覧。新しい商品を足すときは、この配列に1つ追加する。
+   id       英数字とハイフンだけ（URLの #id で、その商品に直接飛べる）
+   category 商品の分類。2種類以上になると、商品棚に絞り込みボタンが出る
+   商品の数が LIST_FROM 以上になると、商品棚は小さいカードの一覧に切り替わり、
+   カードを押すとその商品だけのページが開く。
    ============================================================ */
+const LIST_FROM = 4;
+
+/* お知らせ。新しいものを一番上に足す。最初に見えるのは NEWS_SHOW 件までで、残りは「前のお知らせも見る」で開く。
+   link は入れなくてもよい（入れると文の後ろに「くわしく →」のリンクが付く）。0件にすると、お知らせの枠ごと消える。 */
+const NEWS_SHOW = 3;
+const NEWS = [
+  { date: "2026.12.05", text: "「勉強モード」が入荷しました。", link: "#study" },
+  { date: "2026.12.05", text: "プロンプト文具店、開店しました。" }
+];
+/* ご意見箱の送り先。Googleフォームを作ったら、そのURLをここに入れる（空のあいだは「準備中」と表示） */
+const FEEDBACK_URL = "";
+
 const MODES = [
   {
     id: "study",
+    no: "No.001",
+    category: "勉強",
     label: "第1弾",
+    isNew: true, /* 「新入荷」の札。次の商品を出したら false にする */
     title: "勉強モード",
     version: "v1.6",
     updated: "2026.12.01",
@@ -413,24 +550,24 @@ function videoLink(m) {
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function render() {
-  const main = document.getElementById("modes");
-  const index = document.getElementById("index");
-  if (MODES.length > 1) {
-    index.hidden = false;
-    index.innerHTML = MODES.map(m => `<a href="#${m.id}">${esc(m.title)}</a>`).join("");
-  }
-  MODES.forEach(m => {
-    const el = document.createElement("article");
-    el.className = "mode";
-    el.id = m.id;
-    el.innerHTML = `
-      <div class="mode-head">
-        <div class="tags">
-          <span class="tag">${esc(m.label)}</span>
+const LIST_MODE = () => MODES.length >= LIST_FROM;
+let currentCategory = "";
+
+function tags(m) {
+  return `<div class="tags">
+          <span class="tag plain">${esc(m.no)}</span>
+          ${m.isNew ? `<span class="tag">新入荷</span>` : ""}
+          <span class="tag plain">${esc(m.category)}</span>
           <span class="tag plain">${esc(m.ai)} 向け</span>
-          <span class="tag plain">${esc(m.version)}・${esc(m.updated)} 更新</span>
-        </div>
+        </div>`;
+}
+
+/* 商品の全部入りカード（コピーボタン・使い方・全文） */
+function fullCard(m) {
+  return `
+    <article class="mode" id="${m.id}">
+      <div class="mode-head">
+        ${tags(m)}
         <h2>${esc(m.title)}</h2>
         <p class="mode-desc">${esc(m.desc)}</p>
       </div>
@@ -440,7 +577,7 @@ function render() {
         ${ICON_COPY}${ICON_DONE}<span class="copy-label">プロンプトをコピー</span>
       </button>
       <div class="after">
-        <span>${m.text.length.toLocaleString()}文字・全文がコピーされます</span>
+        <span>${m.text.length.toLocaleString()}文字・${esc(m.version)}（${esc(m.updated)} 更新）</span>
         <a href="${m.aiUrl}" target="_blank" rel="noopener">${esc(m.ai)}を開く →</a>
       </div>
       <section>
@@ -452,9 +589,52 @@ function render() {
         <h3>プロンプトの全文</h3>
         <div class="full-box"><pre>${esc(m.text)}</pre></div>
         <button class="toggle" type="button" id="toggle-${m.id}" aria-expanded="false" data-target="full-${m.id}">全文を表示する</button>
-      </section>`;
-    main.appendChild(el);
-  });
+      </section>
+    </article>`;
+}
+
+/* 商品が増えたとき用の小さいカード */
+function smallCard(m) {
+  return `
+    <a class="item" href="#${m.id}">
+      ${tags(m)}
+      <h3>${esc(m.title)}</h3>
+      <p>${esc(m.desc)}</p>
+      <span class="go">くわしく見る →</span>
+    </a>`;
+}
+
+function renderShelf() {
+  const shown = MODES.filter(m => !currentCategory || m.category === currentCategory);
+  const box = document.getElementById("shelf-items");
+  if (LIST_MODE()) {
+    box.className = "shelf";
+    box.innerHTML = shown.map(smallCard).join("");
+  } else {
+    box.className = "";
+    box.style.cssText = "display:flex;flex-direction:column;gap:28px";
+    box.innerHTML = shown.map(fullCard).join("");
+  }
+  const cats = [...new Set(MODES.map(m => m.category))];
+  const index = document.getElementById("index");
+  index.hidden = cats.length < 2;
+  index.innerHTML = ["", ...cats].map(c =>
+    `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === currentCategory}">${c ? esc(c) : "すべて"}</button>`).join("");
+}
+
+function renderNews(all) {
+  const box = document.getElementById("news");
+  box.hidden = NEWS.length === 0;
+  const list = all ? NEWS : NEWS.slice(0, NEWS_SHOW);
+  document.getElementById("news-list").innerHTML = list.map(n => `
+    <li><time>${esc(n.date)}</time><span>${esc(n.text)}${n.link ? ` <a href="${n.link}">くわしく →</a>` : ""}</span></li>`).join("");
+  document.getElementById("news-more").hidden = all || NEWS.length <= NEWS_SHOW;
+}
+
+function render() {
+  const main = document.getElementById("modes");
+  renderNews(false);
+  renderShelf();
   main.appendChild(document.getElementById("age"));
 
   const series = document.getElementById("series");
@@ -468,6 +648,33 @@ function render() {
       </span>
     </li>`).join("");
   main.appendChild(series);
+
+  document.getElementById("voice-slot").outerHTML = FEEDBACK_URL
+    ? `<a class="voice-btn" href="${FEEDBACK_URL}" target="_blank" rel="noopener">ご意見を送る →</a>`
+    : `<span class="voice-btn soon">ご意見箱は準備中です</span>`;
+  main.appendChild(document.getElementById("voice"));
+}
+
+/* URLの #名前 に合わせて表示を切り替える。
+   商品のid → その商品（一覧表示のときは、その商品だけのページ）
+   それ以外 → 商品棚にもどして、同じ名前の場所があればそこへ移動 */
+function route() {
+  const id = location.hash.slice(1);
+  const m = MODES.find(x => x.id === id);
+  const shelf = document.getElementById("shelf-view");
+  const detail = document.getElementById("detail-view");
+  if (LIST_MODE() && m) {
+    shelf.hidden = true;
+    detail.hidden = false;
+    detail.innerHTML = `<a class="back" href="#shelf">← 商品棚にもどる</a>${fullCard(m)}`;
+    window.scrollTo(0, 0);
+    return;
+  }
+  shelf.hidden = false;
+  detail.hidden = true;
+  detail.innerHTML = "";
+  const target = id && document.getElementById(id);
+  if (target) target.scrollIntoView();
 }
 
 async function copyText(text) {
@@ -519,6 +726,13 @@ document.addEventListener("click", async e => {
     }
     return;
   }
+  if (e.target.closest("#news-more")) { renderNews(true); return; }
+  const cat = e.target.closest(".index button");
+  if (cat) {
+    currentCategory = cat.dataset.cat;
+    renderShelf();
+    return;
+  }
   const tg = e.target.closest(".toggle");
   if (tg) {
     const full = document.getElementById(tg.dataset.target);
@@ -529,10 +743,8 @@ document.addEventListener("click", async e => {
 });
 
 render();
-if (location.hash) {
-  const target = document.getElementById(location.hash.slice(1));
-  if (target) target.scrollIntoView();
-}
+route();
+window.addEventListener("hashchange", route);
 </script>
 </body>
 </html>
